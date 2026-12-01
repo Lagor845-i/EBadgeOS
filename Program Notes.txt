@@ -1,0 +1,15 @@
+Core Queues
+    This is the main way requests get made by the user to the hardware.
+    
+    Since it is sending data across the cores, you need to be user to use 
+    dynamic memory and afterwards destroy the values. If you dont, this will
+    result in a memory leak.
+
+platformio.ini
+    Be sure to remove the debug setting when setting up in release.
+
+Display Manager
+    Add in every function needed by the end user!
+
+Wifi Manager
+    FINISH CONNECTION AND DOWNLOAD REQUEST

@@ -4,6 +4,6 @@
 #include "core_queues.h"
 
 struct Core {   
-    systemApi api;
-    systemQueues queues;
+    systemApi api{};
+    systemQueues queues{};
 };

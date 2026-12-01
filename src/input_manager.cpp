@@ -53,8 +53,8 @@ void Input_Manager::begin() {
     while (true) {
         vTaskDelay(pdMS_TO_TICKS(delay));
         sysGetInput();
-        queuePacket* packet;
-        if (xQueueReceive(_system_core->queues.input_manager,packet,0) == pdTRUE) {
+        queuePacket* packet = nullptr;
+        if (xQueueReceive(_system_core->queues.input_manager,&packet,0) == pdTRUE) {
             switch (packet->operation) {
                 case Change_Input_Polling_Rate:
                     delay = *(int*)packet->data;

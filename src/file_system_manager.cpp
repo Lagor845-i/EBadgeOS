@@ -8,7 +8,11 @@
 SPIClass sdSPI(FSPI);
 
 File_System_Manager::File_System_Manager(Core* system_core):_system_core(system_core) {
-    LittleFS.begin();
+    if (!LittleFS.begin()) {
+        systemDebug("Local File System Unavailable or Missing",_system_core->queues.debug_manager);
+    } else {
+        systemDebug("Local File System found with " + std::to_string(LittleFS.totalBytes() - LittleFS.usedBytes()) + " / " + std::to_string(LittleFS.totalBytes()) + " bytes available",_system_core->queues.debug_manager);
+    }
     sdSPI.begin(
         SD_CLK,
         SD_MISO,
@@ -30,12 +34,13 @@ File_System_Manager::File_System_Manager(Core* system_core):_system_core(system_
 void File_System_Manager::begin() {
     while (true) {
         queuePacket* packet = nullptr;
-        xQueueReceive(_system_core->queues.file_system_manager,packet,portMAX_DELAY);
+        xQueueReceive(_system_core->queues.file_system_manager,&packet,portMAX_DELAY);
         switch (packet->operation) {
             case READ_FILE: {
                 queuePacket* new_packet = new queuePacket();
                 new_packet->operation = RECEIVE_FILE_OUTGOING;
-                new_packet->data = readFile(*static_cast<std::string*>(packet->data));
+                std::string* temp = static_cast<std::string*>(packet->data);
+                new_packet->data = readFile(*temp);
                 xQueueSend(packet->sender,new_packet,1);
                 break; 
             }
@@ -47,8 +52,11 @@ void File_System_Manager::begin() {
                 break; 
             }
             case APPEND_TO_FILE:
-
-                break;
+                queueFile* file = static_cast<queueFile*>(packet->data);
+                appendToFile(file->file_name,file->data);
+                delete file;
+                delete packet; 
+                break; 
         }
     }
 }

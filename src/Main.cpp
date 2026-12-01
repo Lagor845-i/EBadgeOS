@@ -23,6 +23,7 @@ void startLedManager(void* core) {
 
 void startWifiManager(void* core) {
   Wifi_Manager* wifi_manager = new Wifi_Manager(static_cast<Core*>(core));
+  wifi_manager->begin();
 }
 
 void startInputManager(void* core) {
@@ -37,10 +38,12 @@ void startFileSystemManager(void* core) {
 
 void startAudioManager(void* core) {
   Audio_Manager* audio_manager = new Audio_Manager(static_cast<Core*>(core));
+  audio_manager->begin();
 }
 
 void startBluetoothManager(void* core) {
   Bluetooth_Manager* bluetooth_manager = new Bluetooth_Manager(static_cast<Core*>(core));
+  bluetooth_manager->begin();
 }
 
 void startStatsManager(void* core) {
@@ -49,7 +52,7 @@ void startStatsManager(void* core) {
 }
 
 void setup() {
-  Core* system_core;
+  Core* system_core = new Core();
   xTaskCreatePinnedToCore(startelflauncher,"ElfLauncher",4096,system_core,3,nullptr,1);
   xTaskCreate(startDisplay,"Display",4096,system_core,3,nullptr);
   xTaskCreate(startDebugManager,"Display",4096,system_core,3,nullptr);
@@ -63,6 +66,5 @@ void setup() {
 }
 
 void loop() {
-  
+  vTaskDelay(pdMS_TO_TICKS(100));
 }
-

@@ -4,7 +4,7 @@
 
 struct Wifi {
     bool connected = false;
-    std::string SSID = 0;
+    std::string SSID = "";
     float signal_strenth;
     std::string* current_downloads[5];
 };

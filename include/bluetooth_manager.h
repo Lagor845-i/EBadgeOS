@@ -6,6 +6,7 @@
 class Bluetooth_Manager {
   public:
     Bluetooth_Manager(Core* system_core);
+    void begin();
 
   private:
     Core* _system_core;

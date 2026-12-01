@@ -14,8 +14,8 @@ void Application_Manager::Begin() {
   systemDebug("Requested ELF file at: " + BOOT_APP,_system_core->queues.debug_manager);
   os_api = _system_core;
   while (true) {
-    queuePacket* packet;
-    if (xQueueReceive(_system_core->queues.application_manager,packet,portMAX_DELAY) == pdTRUE) {
+    queuePacket* packet = nullptr;
+    if (xQueueReceive(_system_core->queues.application_manager,&packet,portMAX_DELAY) == pdTRUE) {
       switch (packet->operation) {
         case RECEIVE_FILE_OUTGOING:
           bootFile(static_cast<queueFile*>(packet->data)->data);
@@ -35,7 +35,7 @@ void Application_Manager::Begin() {
 }
 
 bool Application_Manager::requestELFFile(std::string file_name) {
-  queuePacket* packet;
+  queuePacket* packet = new queuePacket();
   packet->sender = _system_core->queues.application_manager;
   packet->operation = READ_FILE;
   std::string* temp = new std::string(file_name);

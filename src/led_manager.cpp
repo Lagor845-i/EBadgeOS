@@ -8,18 +8,28 @@ Led_Manager::Led_Manager(Core* system_core):_system_core(system_core) {
 };
 
 void Led_Manager::begin() {
-    led_strip.begin();
-    led_strip.setBrightness(20);
-    led_strip.show();
-    while (true) {
-        queuePacket* packet = nullptr;
-        xQueueReceive(_system_core->queues.led_manager,packet,portMAX_DELAY);
-        switch (packet->operation) {
-            case 0:
-                break;
-            case 1:
-                clearLeds();
-                break;
+    if (!led_strip.begin()) {
+        systemDebug("Failed to initialize LED Controller",_system_core->queues.debug_manager);
+        while (true) {
+            queuePacket* packet = nullptr;
+            xQueueReceive(_system_core->queues.led_manager,&packet,portMAX_DELAY);
+            delete packet;
+        }
+        
+    } else {
+        systemDebug("LEDs Initialized",_system_core->queues.debug_manager);
+        led_strip.setBrightness(20);
+        led_strip.show();
+        while (true) {
+            queuePacket* packet = nullptr;
+            xQueueReceive(_system_core->queues.led_manager,&packet,portMAX_DELAY);
+            switch (packet->operation) {
+                case 0:
+                    break;
+                case 1:
+                    clearLeds();
+                    break;
+            }
         }
     }
 };

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "config.h"
-#include "api_data_types.h"
+#include "core_queue_data_types.h"
 #include <string.h>
 #include <Arduino.h>
 
@@ -26,12 +26,14 @@
 #define Draw_Rectangle 7
 #define Draw_Arc 8
 #define Draw_Ellipse 9
-#define Draw_PNG 10
-#define Draw_JPG 11
 #define Draw_Gradient_Line 12
+#define Fill_Screen 13
 
 #define Draw_Float 20
 #define Draw_String 21
+
+#define Draw_PNG 10
+#define Draw_JPG 11
 
 #define Display_Notification 25
 
@@ -47,6 +49,38 @@
 #define GET_CARD_SIZE 3
 #define RECEIVE_FILE_OUTGOING 4
 
+//Wifi Network Operations
+
+#define Connect_To_Known_Network 0
+#define Connect_To_New_Network 1
+#define Disconnect_From_Network 2
+#define Configure_Auto_Connect 3
+#define Start_Local_Ap 4
+#define Disable_Local_Ap 5
+#define Airplane_Mode 6
+
+#define Start_ESP_NOW 10
+#define Connect_Over_ESP_NOW 11
+#define Stop_ESP_NOW 12
+#define Send_Over_ESP_NOW 13
+#define Recieve_Over_ESP_NOW 14
+
+#define Add_Download_In_Background 25
+#define Pull_Server_Data 26
+
+//Queue Senders
+#define FROM_APPLICATION 0
+#define FROM_Application_Manager 1
+#define FROM_Audio_Manager 2
+#define FROM_Bluetooth_Manager 3
+#define FROM_Debug_Manager 4
+#define FROM_Display_Manager 5
+#define FROM_File_System_Manager 6
+#define FROM_Input_Manager 7
+#define FROM_Led_Manager 8
+#define FROM_Stats_Manager 9
+#define FROM_Wifi_Manager 10
+
 struct queuePacket {
     QueueHandle_t sender;
     uint8_t operation;
@@ -54,16 +88,16 @@ struct queuePacket {
 };
 
 struct systemQueues {
-    QueueHandle_t application_manager = xQueueCreate(10,sizeof(queuePacket));
-    QueueHandle_t audio_manager = xQueueCreate(10,sizeof(queuePacket));
-    QueueHandle_t bluetooth_manager = xQueueCreate(10,sizeof(queuePacket));
-    QueueHandle_t debug_manager = xQueueCreate(10,sizeof(queuePacket));
-    QueueHandle_t display_manager = xQueueCreate(10,sizeof(queuePacket));
-    QueueHandle_t file_system_manager = xQueueCreate(10,sizeof(queuePacket));
-    QueueHandle_t input_manager = xQueueCreate(10,sizeof(queuePacket));
-    QueueHandle_t led_manager = xQueueCreate(10,sizeof(queuePacket));
-    QueueHandle_t stats_manager = xQueueCreate(10,sizeof(queuePacket));
-    QueueHandle_t wifi_manager = xQueueCreate(10,sizeof(queuePacket));
+    QueueHandle_t application_manager = xQueueCreate(QUEUESIZEAPPLICATION,sizeof(queuePacket));
+    QueueHandle_t audio_manager = xQueueCreate(QUEUESIZEAUDIO,sizeof(queuePacket));
+    QueueHandle_t bluetooth_manager = xQueueCreate(QUEUESIZEBLUETOOTH,sizeof(queuePacket));
+    QueueHandle_t debug_manager = xQueueCreate(QUEUESIZEDEBUG,sizeof(queuePacket));
+    QueueHandle_t display_manager = xQueueCreate(QUEUESIZEDISPLAY,sizeof(queuePacket));
+    QueueHandle_t file_system_manager = xQueueCreate(QUEUESIZEFILESYSTEM,sizeof(queuePacket));
+    QueueHandle_t input_manager = xQueueCreate(QUEUESIZEINPUT,sizeof(queuePacket));
+    QueueHandle_t led_manager = xQueueCreate(QUEUESIZELED,sizeof(queuePacket));
+    QueueHandle_t stats_manager = xQueueCreate(QUEUESIZESTATS,sizeof(queuePacket));
+    QueueHandle_t wifi_manager = xQueueCreate(QUEUESIZEWIFI,sizeof(queuePacket));
 };
 
 void systemDebug(std::string text,QueueHandle_t debug_queue);

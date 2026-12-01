@@ -9,18 +9,22 @@ void Debug_Manager::begin() {
     _on = DEBUG;
     while (true) {
         queuePacket* packet = nullptr;
-        xQueueReceive(_system_core->queues.debug_manager,packet,portMAX_DELAY);
+        xQueueReceive(_system_core->queues.debug_manager,&packet,portMAX_DELAY);
         switch (packet->operation) {
             case Print_System_Debug:
-                systemLog(String(*static_cast<std::string*>(packet->data)->c_str()));
+                systemLog(String(static_cast<std::string*>(packet->data)->c_str()));
+                delete packet->data;
                 break;
             case Print_App_Debug:
-                applicationLog(String(*static_cast<std::string*>(packet->data)->c_str()));
+                applicationLog(String(static_cast<std::string*>(packet->data)->c_str()));
+                delete packet->data;
                 break;
             case Toggle_Debug:
                 set(*static_cast<bool*>(packet->data));
+                delete packet->data;
                 break;
         }
+        delete packet;
     }
 }
 

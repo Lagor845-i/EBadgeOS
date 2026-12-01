@@ -4,7 +4,6 @@
 #define FIRMWARE_VERSION 1
 
 //Where on the SD card the applications are stored
-
 #define INTERNAL_STORAGE std::string("local//")
 #define EXTERNAL_STORAGE std::string("SD//")
 #define APP_FOLDER std::string("apps/")
@@ -24,6 +23,7 @@
 #define QUEUESIZEBLUETOOTH 10
 #define QUEUESIZEDISPLAY 10
 #define QUEUESIZEFILESYSTEM 10
+#define QUEUESIZEDEBUG 10
 #define QUEUESIZEINPUT 10
 #define QUEUESIZELED 10
 #define QUEUESIZESTATS 10
