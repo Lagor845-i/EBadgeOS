@@ -8,7 +8,7 @@ Audio_Manager::Audio_Manager(Core* system_core):_system_core(system_core) {
 
 void Audio_Manager::playTone(unsigned int frequency,int time_ms) {
     tone(BUZZER,frequency);
-    vTaskDelay(time_ms);
+    vTaskDelay(pdMS_TO_TICKS(time_ms));
     noTone(BUZZER);
 };
 

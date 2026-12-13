@@ -110,6 +110,7 @@ struct systemQueues {
     QueueHandle_t led_manager = xQueueCreate(QUEUESIZELED,sizeof(queuePacket*));
     QueueHandle_t stats_manager = xQueueCreate(QUEUESIZESTATS,sizeof(queuePacket*));
     QueueHandle_t wifi_manager = xQueueCreate(QUEUESIZEWIFI,sizeof(queuePacket*));
+    QueueHandle_t memory_manager = xQueueCreate(QUEUESIZEMEMORY,sizeof(queuePacket*));
 };
 
 void systemDebug(std::string text,QueueHandle_t debug_queue);

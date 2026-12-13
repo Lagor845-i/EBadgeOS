@@ -34,6 +34,7 @@ struct SoundByte {
 struct queueFile {
     string file_name;
     uint8_t* data;
+    size_t size;
 };
 
 //Display

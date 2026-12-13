@@ -32,7 +32,7 @@ void Led_Manager::begin() {
 };
 
 void Led_Manager::setLeds(uint8_t colors[LED_COUNT][3]) {
-    for (int i = 0; i <= LED_COUNT; i++) {
+    for (int i = 0; i < LED_COUNT; i++) {
         led_strip.setPixelColor(i,led_strip.Color(colors[i][0],colors[i][1],colors[i][2]));
     }
     led_strip.show();

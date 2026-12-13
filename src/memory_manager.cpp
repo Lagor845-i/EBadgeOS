@@ -6,7 +6,7 @@ void Memory_Manager::begin() {
     systemDebug("Memory Manager Initialized",_system_core->queues.debug_manager);
     while (true) {
         queuePacket* packet = nullptr;
-        if (xQueueReceive(_system_core->queues.application_manager,&packet,portMAX_DELAY) == pdTRUE) {
+        if (xQueueReceive(_system_core->queues.memory_manager,&packet,portMAX_DELAY) == pdTRUE) {
             switch (packet->operation) {
 
                 case OS_MALLOC: {

@@ -24,6 +24,7 @@ void Application_Manager::Begin() {
         case RECEIVE_FILE_OUTGOING: {
           queueFile* temp = static_cast<queueFile*>(packet->data);
           bootFile(temp->data);
+          delete temp->data;
           delete temp;
           break;
         }
@@ -51,11 +52,18 @@ bool Application_Manager::requestELFFile(std::string file_name) {
   if (xQueueSend(_system_core->queues.file_system_manager,&packet,1) == pdTRUE) {
     return true;
   }
+  delete temp;
+  delete packet;
   return false;
 }
 
 //Used chatgpt on this function for assistance with the ELF loading.
 bool Application_Manager::bootFile(uint8_t* file_bytes) {
+  if (file_bytes == nullptr) {
+    systemDebug("File bytes recieved are empty.",_system_core->queues.debug_manager);
+    return false;
+  }
+
   if (esp_elf_init(&current_app) != ESP_OK) {
     return false;
   }
@@ -76,6 +84,6 @@ bool Application_Manager::bootFile(uint8_t* file_bytes) {
 
 bool Application_Manager::quitApplication() {
   esp_elf_deinit(&current_app);
-  delete _elf_buffer;
+  delete[] _elf_buffer;
   return true;
 }

@@ -26,6 +26,7 @@
 #define QUEUESIZELED 10
 #define QUEUESIZESTATS 10
 #define QUEUESIZEWIFI 10
+#define QUEUESIZEMEMORY 10
 
 //Notification settings
 #define NOTIFICATION_HEIGHT 10

@@ -47,7 +47,7 @@ void Display_Manager::begin() {
                 case Draw_Rectangle: {
                     draw_rectangle* rectangle_data = static_cast<draw_rectangle*>(packet->data);
                     _display_buffer->setColor(rectangle_data->color);
-                    _display_buffer->drawCircle(rectangle_data->x0,rectangle_data->y0,rectangle_data->x1,rectangle_data->y1);
+                    _display_buffer->drawRect(rectangle_data->x0,rectangle_data->y0,rectangle_data->x1,rectangle_data->y1);
                     delete rectangle_data;
                     break;
                 }

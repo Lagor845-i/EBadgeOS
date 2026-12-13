@@ -51,14 +51,14 @@ void File_System_Manager::begin() {
             }
             case WRITE_TO_FILE: {
                 queueFile* file = static_cast<queueFile*>(packet->data);
-                writeToFile(file->file_name.c_str(),file->data);
+                writeToFile(file->file_name.c_str(),file->data,file->size);
                 delete file;
                 delete packet; 
                 break; 
             }
             case APPEND_TO_FILE:
                 queueFile* file = static_cast<queueFile*>(packet->data);
-                appendToFile(file->file_name.c_str(),file->data);
+                appendToFile(file->file_name.c_str(),file->data,file->size);
                 delete file;
                 delete packet; 
                 break; 
@@ -70,7 +70,7 @@ int File_System_Manager::getCardSize() {
     return SD.cardSize();
 }
 
-void File_System_Manager::appendToFile(std::string loc,uint8_t* bytes) {
+void File_System_Manager::appendToFile(std::string loc,uint8_t* bytes,size_t size) {
 
     std::string data = loc.substr(0, loc.find("/"));
     File file_handle;
@@ -85,26 +85,26 @@ void File_System_Manager::appendToFile(std::string loc,uint8_t* bytes) {
         file_handle = SD.open(file.c_str(),FILE_APPEND);
     }
 
-    file_handle.write(*bytes);
+    file_handle.write(bytes,size);
     file_handle.close();
 }
 
-void File_System_Manager::writeToFile(std::string loc,uint8_t* bytes) {
+void File_System_Manager::writeToFile(std::string loc,uint8_t* bytes,size_t size) {
 
-    std::string data = loc.substr(0, loc.find('/')+1);
+    std::string data = loc.substr(0, loc.find('/'));
     File file_handle;
 
     if (data == INTERNAL_STORAGE) {
-        std::string file = loc.substr(std::string("local//").length());
+        std::string file = loc.substr(std::string("local:").length());
         file_handle = LittleFS.open(file.c_str(),FILE_WRITE);
         
 
     } else if (data == EXTERNAL_STORAGE) {
-        std::string file = loc.substr(std::string("SD//").length());
+        std::string file = loc.substr(std::string("SD:").length());
         file_handle = SD.open(file.c_str(),FILE_WRITE);
     }
 
-    file_handle.write(*bytes);
+    file_handle.write(bytes,size);
     file_handle.close();
     delete bytes;
 }

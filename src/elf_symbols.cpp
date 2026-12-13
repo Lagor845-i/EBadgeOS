@@ -101,7 +101,7 @@ static const struct esp_elfsym custom_symbols[] = {
         reinterpret_cast<const void*>(&elf_throw_string_append_error)
     },
     {
-        "elf_string_error",
+        "elf_string_data",
         reinterpret_cast<const void*>(&elf_throw_string_data_error)
     },
     { nullptr, 0 }

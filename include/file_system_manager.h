@@ -17,12 +17,12 @@ class File_System_Manager {
 
   private:
     uint8_t* readFile(std::string loc);
-    void writeToFile(std::string loc,uint8_t* bytes);
+    void writeToFile(std::string loc,uint8_t* bytes,size_t size);
     void getAppFiles(char apps[MAX_ELF_FILES][FILENAME_MAX]);
     bool fileExistsByName(std::string file_loc);
     bool fileExistsByFile(File file);
     int getCardSize();
-    void appendToFile(std::string loc,uint8_t* bytes);
+    void appendToFile(std::string loc,uint8_t* bytes,size_t size);
     std::string* readFileSystem(bool int_ext);
 
     bool sd_card_installed = false;

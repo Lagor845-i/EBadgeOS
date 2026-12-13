@@ -57,6 +57,6 @@ private:
     
     LGFX_Sprite _notification_sprite;
     time_t _notification_timer_start = 0;
-    bool _notification_active;
+    bool _notification_active = false;
     int _notification_time_limit;
 };
