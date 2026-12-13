@@ -16,7 +16,7 @@ class File_System_Manager {
     void begin();
 
   private:
-    uint8_t* readFile(std::string loc);
+    queueFile* readFile(std::string loc);
     void writeToFile(std::string loc,uint8_t* bytes,size_t size);
     void getAppFiles(char apps[MAX_ELF_FILES][FILENAME_MAX]);
     bool fileExistsByName(std::string file_loc);

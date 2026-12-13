@@ -112,7 +112,7 @@ void Display_Manager::swap_display_buffer() {
 }
 
 void Display_Manager::fill(uint16_t color) {
-    lcd.fillScreen(color);
+    _display_buffer->fillScreen(color);
 };
 
 int Display_Manager::getDisplayWidth() {

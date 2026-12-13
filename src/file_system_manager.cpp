@@ -42,11 +42,13 @@ void File_System_Manager::begin() {
                 queuePacket* new_packet = new queuePacket();
                 new_packet->operation = RECEIVE_FILE_OUTGOING;
                 string* temp = static_cast<string*>(packet->data);
-                queueFile* file = new queueFile();
-                file->data = readFile(temp->c_str());
+                queueFile* file;
+                file = readFile(temp->c_str());
                 file->file_name = *temp;
                 new_packet->data = file;
-                xQueueSend(packet->sender,&new_packet,1);
+                xQueueSend(packet->sender,&new_packet,portMAX_DELAY);
+                delete temp;
+                delete packet;
                 break; 
             }
             case WRITE_TO_FILE: {
@@ -87,6 +89,7 @@ void File_System_Manager::appendToFile(std::string loc,uint8_t* bytes,size_t siz
 
     file_handle.write(bytes,size);
     file_handle.close();
+    delete[] bytes;
 }
 
 void File_System_Manager::writeToFile(std::string loc,uint8_t* bytes,size_t size) {
@@ -106,10 +109,10 @@ void File_System_Manager::writeToFile(std::string loc,uint8_t* bytes,size_t size
 
     file_handle.write(bytes,size);
     file_handle.close();
-    delete bytes;
+    delete[] bytes;
 }
 
-uint8_t* File_System_Manager::readFile(std::string loc) {
+queueFile* File_System_Manager::readFile(std::string loc) {
 
     std::string file_drive = loc.substr(0, loc.find("/"));
     systemDebug("Retrieving file on drive "+file_drive,_system_core->queues.debug_manager);
@@ -132,11 +135,13 @@ uint8_t* File_System_Manager::readFile(std::string loc) {
     uint8_t* data = new uint8_t[file_size];
     if (file_handle.read(data,file_size) != file_size) {
         systemDebug("Error reading full file",_system_core->queues.debug_manager);
-        delete data;
+        delete[] data;
         return nullptr;
     }
     file_handle.close();
-    return data;
+    queueFile* file = new queueFile();
+    file->data = data;
+    return file;
 };
 
 void File_System_Manager::getAppFiles(char apps[MAX_ELF_FILES][FILENAME_MAX]) {
