@@ -113,6 +113,7 @@ void File_System_Manager::writeToFile(std::string loc,uint8_t* bytes,size_t size
 }
 
 queueFile* File_System_Manager::readFile(std::string loc) {
+    queueFile* file = new queueFile();
 
     std::string file_drive = loc.substr(0, loc.find("/"));
     systemDebug("Retrieving file on drive "+file_drive,_system_core->queues.debug_manager);
@@ -129,18 +130,19 @@ queueFile* File_System_Manager::readFile(std::string loc) {
     }
     if (!file_handle) {
         systemDebug("Unable to locate requested file!",_system_core->queues.debug_manager);
-        return nullptr;
+        return file;
     }
     size_t file_size = file_handle.size();
     uint8_t* data = new uint8_t[file_size];
     if (file_handle.read(data,file_size) != file_size) {
         systemDebug("Error reading full file",_system_core->queues.debug_manager);
         delete[] data;
-        return nullptr;
+        file_handle.close();
+        return file;
     }
-    file_handle.close();
-    queueFile* file = new queueFile();
     file->data = data;
+    file->size = file_handle.size();
+    file_handle.close();
     return file;
 };
 
@@ -166,7 +168,7 @@ void File_System_Manager::getAppFiles(char apps[MAX_ELF_FILES][FILENAME_MAX]) {
 }
 
 std::string* File_System_Manager::readFileSystem(bool int_ext) {
-    std::string* directory_string = new std::string("Directory Structure:\n");
+    std::string* directory_string = new std::string("Directory Structure:");
     File current_directory;
     if (int_ext) {
         current_directory = LittleFS.open("/");  
@@ -179,7 +181,8 @@ std::string* File_System_Manager::readFileSystem(bool int_ext) {
     while (file) {
         String temp = file.name();
         if (file.isDirectory()) {
-        temp = "{DIR}" + temp + "\n";
+
+            temp = String("\n") + "{DIR} " + temp;
         } else {
             temp += "\n";
         }

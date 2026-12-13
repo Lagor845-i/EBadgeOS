@@ -10,7 +10,11 @@ void Memory_Manager::begin() {
             switch (packet->operation) {
 
                 case OS_MALLOC: {
-                    mem_alloc(*static_cast<size_t*>(packet->data));
+                    void* usable_memory = mem_alloc(*static_cast<size_t*>(packet->data));
+                    queuePacket* new_packet = new queuePacket;
+                    packet->data = usable_memory;
+                    packet->operation = OS_MALLOC_OUTGOING;
+                    xQueueSend(packet->sender,new_packet,portMAX_DELAY);
                     delete packet->data;
                     break;
                 }

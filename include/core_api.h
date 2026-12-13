@@ -1,12 +1,12 @@
 #pragma once
 
-#include <string>
+#include "os_string.h"
 
 struct Wifi {
     bool connected = false;
-    std::string SSID = "";
+    string SSID = "";
     float signal_strenth;
-    std::string* current_downloads[5];
+    string* current_downloads[5];
 };
 
 struct Application {

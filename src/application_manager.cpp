@@ -37,7 +37,6 @@ void Application_Manager::Begin() {
         }
       }
       
-      
       delete packet;
     }
   }
@@ -65,11 +64,13 @@ bool Application_Manager::bootFile(uint8_t* file_bytes) {
   }
 
   if (esp_elf_init(&current_app) != ESP_OK) {
+    systemDebug("Failed to init elf file",_system_core->queues.debug_manager);
     return false;
   }
 
   if (esp_elf_relocate(&current_app,file_bytes) != ESP_OK) {
     systemDebug("Invalid Elf Configuration",_system_core->queues.debug_manager);
+    esp_elf_deinit(&current_app);
     return false;
   }
 
@@ -79,11 +80,8 @@ bool Application_Manager::bootFile(uint8_t* file_bytes) {
     systemNotification("File Failed",_system_core->queues.display_manager);
     return false;
   }
-  return true;
-}
 
-bool Application_Manager::quitApplication() {
   esp_elf_deinit(&current_app);
-  delete[] _elf_buffer;
+
   return true;
 }

@@ -11,18 +11,24 @@ void Debug_Manager::begin() {
         queuePacket* packet = nullptr;
         xQueueReceive(_system_core->queues.debug_manager,&packet,portMAX_DELAY);
         switch (packet->operation) {
-            case Print_System_Debug:
-                systemLog(String(static_cast<std::string*>(packet->data)->c_str()));
-                delete packet->data;
+            case Print_System_Debug: {
+                string* temp = static_cast<string*>(packet->data);
+                systemLog(String(temp->c_str()));
+                delete temp;
                 break;
-            case Print_App_Debug:
-                applicationLog(String(static_cast<std::string*>(packet->data)->c_str()));
-                delete packet->data;
+            }
+            case Print_App_Debug: {
+                string* temp = static_cast<string*>(packet->data);
+                applicationLog(String(temp->c_str()));
+                delete temp;
                 break;
-            case Toggle_Debug:
-                set(*static_cast<bool*>(packet->data));
-                delete packet->data;
+            }
+            case Toggle_Debug: {
+                bool* value = static_cast<bool*>(packet->data);
+                set(*value);
+                delete value;
                 break;
+            }
         }
         delete packet;
     }

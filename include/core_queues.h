@@ -52,7 +52,6 @@
 #define WRITE_TO_FILE 1
 #define APPEND_TO_FILE 2
 #define GET_CARD_SIZE 3
-#define RECEIVE_FILE_OUTGOING 4
 
 //Wifi Network Operations
 
@@ -80,6 +79,7 @@
 #define OS_FREE_ALL 2
 
 //Queue Senders
+
 #define FROM_APPLICATION 0
 #define FROM_Application_Manager 1
 #define FROM_Audio_Manager 2
@@ -92,6 +92,11 @@
 #define FROM_Stats_Manager 9
 #define FROM_Wifi_Manager 10
 #define FROM_Memory_Manager 11
+
+//External System Values
+
+#define RECEIVE_FILE_OUTGOING 100
+#define OS_MALLOC_OUTGOING 120
 
 struct queuePacket {
     QueueHandle_t sender;

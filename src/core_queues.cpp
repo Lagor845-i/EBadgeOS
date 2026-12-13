@@ -2,7 +2,7 @@
 
 void systemDebug(std::string text,QueueHandle_t debug_queue) {
     queuePacket* packet = new queuePacket();
-    std::string* temp = new std::string(text);
+    string* temp = new string(text.c_str());
     packet->operation = Print_System_Debug;
     packet->data = temp;
     if (xQueueSend(debug_queue,&packet,0) != pdTRUE) {
