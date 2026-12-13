@@ -19,10 +19,11 @@ class File_System_Manager {
     uint8_t* readFile(std::string loc);
     void writeToFile(std::string loc,uint8_t* bytes);
     void getAppFiles(char apps[MAX_ELF_FILES][FILENAME_MAX]);
-    bool fileExistsByName(String file_loc);
+    bool fileExistsByName(std::string file_loc);
     bool fileExistsByFile(File file);
     int getCardSize();
     void appendToFile(std::string loc,uint8_t* bytes);
+    std::string* readFileSystem(bool int_ext);
 
     bool sd_card_installed = false;
     Core* _system_core;

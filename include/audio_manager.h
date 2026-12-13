@@ -1,12 +1,11 @@
 #pragma once
-#include <arduino.h>
 
 #include "core.h"
 
 class Audio_Manager {
     public:
         Audio_Manager(Core* system_core);
-        void playTone(uint8_t frequency);
+        void playTone(unsigned int frequency,int ms);
         void begin();
 
     private:

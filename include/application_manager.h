@@ -6,6 +6,7 @@
 
 #include "core.h"
 #include "elf_symbols.h"
+#include "core_functions_physical.h"
 
 class Application_Manager {
   public:

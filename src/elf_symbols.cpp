@@ -29,6 +29,14 @@ extern "C" void elf_throw_logic_error(const char*) asm("_ZSt19__throw_logic_erro
 extern "C" void elf_throw_xQueueGenericSend_error(const char*) asm("xQueueGenericSend");
 extern "C" void elf_throw_memcpy_error(const char*) asm("memcpy");
 extern "C" void elf_throw_strlen_error(const char*) asm("strlen");
+extern "C" void elf_throw_debug_function_error(const char*) asm("_Z11systemDebugNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEP15QueueDefinition");
+extern "C" void elf_throw_vTaskDelay_error(const char*) asm("vTaskDelay");
+extern "C" void elf_throw_memmove_error(const char*) asm("memmove");
+extern "C" void elf_throw_string_create_error(const char*) asm("elf_string_create");
+extern "C" void elf_throw_string_destroy_error(const char*) asm("elf_string_destroy");
+extern "C" void elf_throw_string_assign_error(const char*) asm("elf_string_assign");
+extern "C" void elf_throw_string_append_error(const char*) asm("elf_string_append");
+extern "C" void elf_throw_string_data_error(const char*) asm("elf_string_data");
 
 static const struct esp_elfsym custom_symbols[] = {
     { "os_api", &os_api },
@@ -63,6 +71,38 @@ static const struct esp_elfsym custom_symbols[] = {
     {
         "strlen",
         reinterpret_cast<const void*>(&elf_throw_strlen_error)
+    },
+    {
+        "_Z11systemDebugNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEP15QueueDefinition",
+        reinterpret_cast<const void*>(&elf_throw_debug_function_error)
+    },
+    {
+        "vTaskDelay",
+        reinterpret_cast<const void*>(&elf_throw_vTaskDelay_error)
+    },
+    {
+        "memmove",
+        reinterpret_cast<const void*>(&elf_throw_memmove_error)
+    },
+    {
+        "elf_string_create",
+        reinterpret_cast<const void*>(&elf_throw_string_create_error)
+    },
+    {
+        "elf_string_destroy",
+        reinterpret_cast<const void*>(&elf_throw_string_destroy_error)
+    },
+    {
+        "elf_string_assign",
+        reinterpret_cast<const void*>(&elf_throw_string_assign_error)
+    },
+    {
+        "elf_string_append",
+        reinterpret_cast<const void*>(&elf_throw_string_append_error)
+    },
+    {
+        "elf_string_error",
+        reinterpret_cast<const void*>(&elf_throw_string_data_error)
     },
     { nullptr, 0 }
 };

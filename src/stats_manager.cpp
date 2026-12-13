@@ -7,9 +7,8 @@ Stats_Manager::Stats_Manager(Core* system_core):_system_core(system_core) {
 void Stats_Manager::begin() {
     pinMode(12,INPUT);
     while (true) {
-        vTaskDelay(pdMS_TO_TICKS(100));
+        vTaskDelay(pdMS_TO_TICKS(250));
         reportStats();
-
     }
 }
 

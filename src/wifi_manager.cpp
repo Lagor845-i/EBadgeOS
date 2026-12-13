@@ -20,12 +20,12 @@ void wifiDownloadBackgroundProcess(void* download_info) {
   queuePacket* queue_packet = new queuePacket;
   queueFile* queue_file = new queueFile;
   queue_file->data;
-  queue_file->file_name = download->save_location + "/" + download->file_name;
+  queue_file->file_name = string(std::string(download->save_location + "/" + download->file_name).c_str());
   queue_packet->operation = APPEND_TO_FILE;
   queue_packet->data = queue_file;
   xQueueSend(download->file_manager_queue,queue_packet,portMAX_DELAY);
   
-  delete download_info;
+  delete download;
   vTaskDelete(NULL);
 }
 
@@ -34,15 +34,16 @@ Wifi_Manager::Wifi_Manager(Core* system_core):_system_core(system_core) {
 };
 
 void Wifi_Manager::begin() {
+    systemDebug("Wifi Initialized",_system_core->queues.debug_manager);
     while (true) {
         queuePacket* packet = nullptr; 
         xQueueReceive(_system_core->queues.wifi_manager,&packet,portMAX_DELAY);
         switch (packet->operation) {
             case Connect_To_Known_Network: {
                 if (packet->data) {
-                    std::string SSID = *static_cast<std::string*>(packet->data);
-                    connectToKnownNetwork(SSID);
-                    delete packet->data;
+                    string* SSID = static_cast<string*>(packet->data);
+                    connectToKnownNetwork(SSID->c_str());
+                    delete SSID;
                 } else {
                     connectToKnownNetwork("");
                 }
@@ -54,9 +55,9 @@ void Wifi_Manager::begin() {
             break;
 
             case Add_Download_In_Background:
-                downloadRequest* hello = static_cast<downloadRequest*>(packet->data);
-                startDownload(hello->link,hello->download_location);
-                delete packet->data;
+                downloadRequest* download = static_cast<downloadRequest*>(packet->data);
+                startDownload(download->link.c_str(),download->download_location.c_str());
+                delete download;
             break;
         }
         delete packet;

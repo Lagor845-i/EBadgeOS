@@ -4,10 +4,13 @@ extern "C" {
   void* os_api = nullptr;
 }
 
+
 Application_Manager::Application_Manager(Core* system_core):_system_core(system_core) {
   systemDebug("Starting Application Manager",_system_core->queues.debug_manager);
+  merge_function_to_core(_system_core);
   register_custom_elf_symbols();
 }
+
 
 void Application_Manager::Begin() {
   requestELFFile(BOOT_APP);
@@ -16,19 +19,24 @@ void Application_Manager::Begin() {
   while (true) {
     queuePacket* packet = nullptr;
     if (xQueueReceive(_system_core->queues.application_manager,&packet,portMAX_DELAY) == pdTRUE) {
+      
       switch (packet->operation) {
-        case RECEIVE_FILE_OUTGOING:
-          bootFile(static_cast<queueFile*>(packet->data)->data);
+        case RECEIVE_FILE_OUTGOING: {
+          queueFile* temp = static_cast<queueFile*>(packet->data);
+          bootFile(temp->data);
+          delete temp;
           break;
+        }
 
-        case BOOT_APP_FILE:
-          requestELFFile(*static_cast<std::string*>(packet->data));
+        case BOOT_APP_FILE: {
+          string* temp = static_cast<string*>(packet->data);
+          requestELFFile(temp->c_str());
+          delete temp;
           break;
+        }
       }
       
-      if (packet->data) {
-        delete packet->data;
-      }
+      
       delete packet;
     }
   }
@@ -38,9 +46,9 @@ bool Application_Manager::requestELFFile(std::string file_name) {
   queuePacket* packet = new queuePacket();
   packet->sender = _system_core->queues.application_manager;
   packet->operation = READ_FILE;
-  std::string* temp = new std::string(file_name);
+  string* temp = new string(file_name.c_str());
   packet->data = temp;
-  if (xQueueSend(_system_core->queues.file_system_manager,packet,1) == pdTRUE) {
+  if (xQueueSend(_system_core->queues.file_system_manager,&packet,1) == pdTRUE) {
     return true;
   }
   return false;
@@ -58,8 +66,9 @@ bool Application_Manager::bootFile(uint8_t* file_bytes) {
   }
 
   //Sets the entry for the ELF application. Had to convert it in order for it to be able to plug into a void* function pointer
-  if (esp_elf_request(&current_app,0,0,nullptr)) {
+  if (esp_elf_request(&current_app,0,0,nullptr) != ESP_OK) {
     systemDebug("Failed to Boot ELF",_system_core->queues.debug_manager);
+    systemNotification("File Failed",_system_core->queues.display_manager);
     return false;
   }
   return true;
@@ -67,6 +76,6 @@ bool Application_Manager::bootFile(uint8_t* file_bytes) {
 
 bool Application_Manager::quitApplication() {
   esp_elf_deinit(&current_app);
-  heap_caps_free(_elf_buffer);
+  delete _elf_buffer;
   return true;
 }

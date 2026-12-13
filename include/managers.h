@@ -4,6 +4,7 @@
 #include "input_manager.h"
 #include "debug_manager.h"
 #include "audio_manager.h"
+#include "memory_manager.h"
 #include "display_manager.h"
 #include "bluetooth_manager.h"
 #include "file_system_manager.h"

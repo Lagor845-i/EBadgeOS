@@ -10,7 +10,6 @@ void Display_Manager::begin() {
     lcd.initDMA();
     lcd.setRotation(3);
     lcd.clear();
-    forceLovyanGFXSymbols();
     systemDebug("Display Initialized",_system_core->queues.debug_manager);
     _notification_text = "";
     _notification_time_limit = 0;
@@ -32,20 +31,38 @@ void Display_Manager::begin() {
                 }
 
                 case Fill_Screen: {
-                    fill(*static_cast<uint16_t*>(packet->data));
-                    delete packet->data;
+                    uint16_t* color = static_cast<uint16_t*>(packet->data);
+                    fill(*color);
+                    delete color;
                     break;
                 }
 
                 case Draw_String: {
                     draw_string* data_string = static_cast<draw_string*>(packet->data);
-                    drawString(data_string->text,data_string->color,data_string->x,data_string->y);
-                    delete packet->data;
+                    drawString(data_string->text.c_str(),data_string->color,data_string->x,data_string->y);
+                    delete data_string;
+                    break;
+                }
+
+                case Draw_Rectangle: {
+                    draw_rectangle* rectangle_data = static_cast<draw_rectangle*>(packet->data);
+                    _display_buffer->setColor(rectangle_data->color);
+                    _display_buffer->drawCircle(rectangle_data->x0,rectangle_data->y0,rectangle_data->x1,rectangle_data->y1);
+                    delete rectangle_data;
+                    break;
+                }
+
+                case Draw_Circle: {
+                    draw_circle* circle_data = static_cast<draw_circle*>(packet->data);
+                    _display_buffer->setColor(circle_data->color);
+                    _display_buffer->drawCircle(circle_data->x,circle_data->y,circle_data->r,circle_data->color);
+                    delete circle_data;
                     break;
                 }
 
                 case Draw_Line: {
                     draw_line* line_data = static_cast<draw_line*>(packet->data);
+                    _display_buffer->setColor(line_data->color);
                     _display_buffer->drawLine(line_data->x0,line_data->y0,line_data->x1,line_data->y1);
                     delete line_data;
                     break;
@@ -53,14 +70,23 @@ void Display_Manager::begin() {
 
                 case Draw_Pixel: {
                     draw_pixel* pixel_data = static_cast<draw_pixel*>(packet->data);
+                    _display_buffer->setColor(pixel_data->color);
                     _display_buffer->drawPixel(pixel_data->x,pixel_data->y);
-                    delete packet->data;
+                    delete pixel_data;
                     break;
                 }
 
                 case Display_Notification: {
-                    _notification_queue.push(*(std::string*)packet->data);
-                    delete packet->data;
+                    string* text = (string*)packet->data;
+                    _notification_queue.push(text->c_str());
+                    delete text;
+                    break;
+                }
+
+                case Display_Error: {
+                    string* text = (string*)packet->data;
+                    error(text->c_str());
+                    delete text;
                     break;
                 }
             }
@@ -68,11 +94,6 @@ void Display_Manager::begin() {
         }
     }
 };
-
-void Display_Manager::forceLovyanGFXSymbols() {
-    LGFX_Sprite* sprite = new LGFX_Sprite();
-    delete sprite;
-}
 
 void Display_Manager::updateDisplay() {
     drawNotificationText();
@@ -105,6 +126,7 @@ int Display_Manager::getDisplayHeight() {
 void Display_Manager::error(std::string error) {
     _display_buffer->fillScreen(TFT_BLUE);
     drawString(error,TFT_WHITE,45,int(_height/3));
+    updateDisplay();
 }
 
 void Display_Manager::drawNotificationText() {

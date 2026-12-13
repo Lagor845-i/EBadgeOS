@@ -51,18 +51,24 @@ void startStatsManager(void* core) {
   stats_manager->begin();
 }
 
+void startMemoryManager(void* core) {
+  Memory_Manager* memory_manager = new Memory_Manager(static_cast<Core*>(core));
+  memory_manager->begin();
+}
+
 void setup() {
   Core* system_core = new Core();
   xTaskCreatePinnedToCore(startelflauncher,"ElfLauncher",4096,system_core,3,nullptr,1);
   xTaskCreate(startDisplay,"Display",4096,system_core,3,nullptr);
-  xTaskCreate(startDebugManager,"Display",4096,system_core,3,nullptr);
-  xTaskCreate(startLedManager,"Display",4096,system_core,3,nullptr);
-  xTaskCreate(startWifiManager,"Display",4096,system_core,3,nullptr);
-  xTaskCreate(startInputManager,"Display",4096,system_core,3,nullptr);
-  xTaskCreate(startFileSystemManager,"Display",4096,system_core,3,nullptr);
-  xTaskCreate(startAudioManager,"Display",4096,system_core,3,nullptr);
-  xTaskCreate(startBluetoothManager,"Display",4096,system_core,3,nullptr);
-  xTaskCreate(startStatsManager,"Display",4096,system_core,3,nullptr);
+  xTaskCreate(startDebugManager,"Debug",4096,system_core,3,nullptr);
+  xTaskCreate(startLedManager,"Led",4096,system_core,3,nullptr);
+  xTaskCreate(startWifiManager,"Wifi",4096,system_core,3,nullptr);
+  xTaskCreate(startInputManager,"Input",4096,system_core,3,nullptr);
+  xTaskCreate(startFileSystemManager,"FileSystem",4096,system_core,3,nullptr);
+  xTaskCreate(startAudioManager,"Audio",4096,system_core,3,nullptr);
+  xTaskCreate(startBluetoothManager,"Bluetooth",4096,system_core,3,nullptr);
+  xTaskCreate(startStatsManager,"Stats",4096,system_core,3,nullptr);
+  xTaskCreate(startMemoryManager,"Memory",4096,system_core,3,nullptr);
 }
 
 void loop() {

@@ -1,34 +1,55 @@
 #pragma once
 
 #include <Arduino.h>
-#include <string>
+#include "os_string.h"
+
+//Wifi
 
 struct SSIDS {
-    std::string* ssids[10];
+    string* ssids[10];
     int amount;
 };
 
 struct packet {
-    std::string Ip_address = "";
+    string Ip_address = "";
     int port;
-    std::string data = "";
+    string data = "";
 };
 
 struct downloadRequest {
-    std::string link;
-    std::string download_location;
+    string link;
+    string download_location;
 };
 
+
+//Audio
+
+struct SoundByte {
+    unsigned int frequency;
+    int time_ms;
+};
+
+//File System
+
+struct queueFile {
+    string file_name;
+    uint8_t* data;
+};
+
+//Display
+
 struct draw_string {
-    std::string text;
-    int color;
+    string text;
+    uint16_t color;
     int x;
     int y;
 };
+
 
 struct draw_pixel {
     int x;
     int y;
+    uint16_t color;
 };
 
 struct draw_line {
@@ -36,9 +57,20 @@ struct draw_line {
     int y0;
     int x1;
     int y1;
+    uint16_t color;
 };
 
-struct queueFile {
-    std::string file_name;
-    uint8_t* data;
+struct draw_circle {
+    int x;
+    int y;
+    int r;
+    uint16_t color;
+};
+
+struct draw_rectangle {
+    int x0;
+    int y0;
+    int x1;
+    int y1;
+    uint16_t color;
 };

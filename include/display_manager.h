@@ -1,8 +1,9 @@
 #pragma once
 
 #include <Arduino.h>
-#include <string.h>
+#include <string>
 
+#include "os_string.h"
 #include "display_config.h"
 #include "core.h"
 #include "queue"
@@ -20,7 +21,6 @@ private:
     void drawString(std::string text,int color,int x,int y);
 
     void drawNotificationText();
-    void forceLovyanGFXSymbols();
 
     //Display info
     int getDisplayWidth();
