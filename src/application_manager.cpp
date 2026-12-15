@@ -74,12 +74,14 @@ bool Application_Manager::bootFile(uint8_t* file_bytes) {
     return false;
   }
 
+  systemDebug("App passed all checks",_system_core->queues.debug_manager);
   //Sets the entry for the ELF application. Had to convert it in order for it to be able to plug into a void* function pointer
   if (esp_elf_request(&current_app,0,0,nullptr) != ESP_OK) {
     systemDebug("Failed to Boot ELF",_system_core->queues.debug_manager);
     systemNotification("File Failed",_system_core->queues.display_manager);
     return false;
   }
+  systemDebug("App closing",_system_core->queues.debug_manager);
 
   esp_elf_deinit(&current_app);
 

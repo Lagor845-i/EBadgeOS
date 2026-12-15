@@ -8,22 +8,31 @@ Display_Manager::Display_Manager(Core* system_core):_system_core(system_core) {
 void Display_Manager::begin() {
     lcd.init();
     lcd.initDMA();
-    lcd.setRotation(3);
+    lcd.setRotation(SCREEN_ROTATION);
+    lcd.setColorDepth(SCREEN_COLOR_DEPTH);
     lcd.clear();
     systemDebug("Display Initialized",_system_core->queues.debug_manager);
     _notification_text = "";
     _notification_time_limit = 0;
+
+    _buffer1.setPsram(true);
+    _buffer1.setColorDepth(SCREEN_COLOR_DEPTH);
+    _buffer1.createSprite(_width,_height);
+    _buffer2.setPsram(true);
+    _buffer2.setColorDepth(SCREEN_COLOR_DEPTH);
+    _buffer2.createSprite(_width,_height);
+
     _display_buffer = &_buffer1;
 
     while (true) {
         queuePacket* packet = nullptr;
         if (xQueueReceive(_system_core->queues.display_manager,&packet,portMAX_DELAY) == pdTRUE) {
             switch (packet->operation) {
-                case Reset_Display:
+                case Reset_Display: {
                     _buffer1.fillScreen(TFT_BLACK);
                     _buffer2.fillScreen(TFT_BLACK);
-                break;
-
+                    break;
+                }
 
                 case Update_Display: {
                     updateDisplay();
@@ -97,16 +106,21 @@ void Display_Manager::begin() {
 
 void Display_Manager::updateDisplay() {
     drawNotificationText();
-    lcd.pushImageDMA(0,0,_display_buffer->width(),_display_buffer->height(),_display_buffer->getBuffer());
+    lcd.waitDMA();
+    _display_buffer->pushSprite(&lcd,0,0);
+    //lcd.pushImageDMA(0,0,_display_buffer->width(),_display_buffer->height(),_display_buffer->getBuffer());
+    systemDebug("Updated Display",_system_core->queues.debug_manager);
     swap_display_buffer();
 }
 
 void Display_Manager::swap_display_buffer() {
     if (_current_buffer) {
         _display_buffer = &_buffer2;
+        _display_buffer->fillScreen(TFT_BLACK);
         _current_buffer = false;
     } else {
         _display_buffer = &_buffer1;
+        _display_buffer->fillScreen(TFT_BLACK);
         _current_buffer = true;
     }
 }
@@ -125,7 +139,7 @@ int Display_Manager::getDisplayHeight() {
 
 void Display_Manager::error(std::string error) {
     _display_buffer->fillScreen(TFT_BLUE);
-    drawString(error,TFT_WHITE,45,int(_height/3));
+    drawString(error,TFT_WHITE,10,int(_height/3));
     updateDisplay();
 }
 
@@ -140,6 +154,8 @@ void Display_Manager::drawNotificationText() {
         }
         int notification_width = NOTIFICATION_PIXELS_PER_CHARACTER * _notification_text.length();
         if (_notification_first) {
+            _notification_sprite.setPsram(true);
+            _notification_sprite.setColorDepth(SCREEN_COLOR_DEPTH);
             _notification_sprite.createSprite(notification_width,NOTIFICATION_HEIGHT);
             _notification_sprite.setTextColor(TFT_WHITE);
             _notification_sprite.setTextSize(NOTIFICATION_TEXT_SIZE);
@@ -158,7 +174,7 @@ void Display_Manager::drawNotificationText() {
 
 void Display_Manager::drawString(std::string text,int color,int x,int y) {
     _display_buffer->setTextColor(color);
-    _display_buffer->setTextSize(2);
+    _display_buffer->setTextSize(4);
     _display_buffer->setCursor(x, y);
     _display_buffer->print(text.c_str());
 };

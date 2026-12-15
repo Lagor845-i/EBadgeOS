@@ -47,9 +47,9 @@ private:
     //Double buffer setup
     bool _current_buffer = true;
     int _notification_first = false;
-    LGFX_Sprite* _display_buffer;
     LGFX_Sprite _buffer1 = LGFX_Sprite();
     LGFX_Sprite _buffer2 = LGFX_Sprite();
+    LGFX_Sprite* _display_buffer;
 
     //Notification display data
     std::queue<std::string> _notification_queue;

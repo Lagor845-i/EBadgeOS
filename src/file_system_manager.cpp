@@ -138,6 +138,8 @@ queueFile* File_System_Manager::readFile(std::string loc) {
         systemDebug("Error reading full file",_system_core->queues.debug_manager);
         delete[] data;
         file_handle.close();
+        file->data = nullptr;
+        file->size = 0;
         return file;
     }
     file->data = data;
@@ -181,7 +183,6 @@ std::string* File_System_Manager::readFileSystem(bool int_ext) {
     while (file) {
         String temp = file.name();
         if (file.isDirectory()) {
-
             temp = String("\n") + "{DIR} " + temp;
         } else {
             temp += "\n";

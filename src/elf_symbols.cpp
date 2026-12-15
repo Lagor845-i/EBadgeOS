@@ -37,6 +37,9 @@ extern "C" void elf_throw_string_destroy_error(const char*) asm("elf_string_dest
 extern "C" void elf_throw_string_assign_error(const char*) asm("elf_string_assign");
 extern "C" void elf_throw_string_append_error(const char*) asm("elf_string_append");
 extern "C" void elf_throw_string_data_error(const char*) asm("elf_string_data");
+extern "C" void elf_throw_string_operatorC1EPK_plus_error(const char*) asm("_ZN6stringC1EPKc");
+extern "C" void elf_throw_string_operatorD1Ev_plus_error(const char*) asm("_ZN6stringD1Ev");
+extern "C" void elf_throw_string_operatorC1ERKS_plus_error(const char*) asm("_ZN6stringC1ERKS_");
 
 static const struct esp_elfsym custom_symbols[] = {
     { "os_api", &os_api },
@@ -103,6 +106,18 @@ static const struct esp_elfsym custom_symbols[] = {
     {
         "elf_string_data",
         reinterpret_cast<const void*>(&elf_throw_string_data_error)
+    },
+    {
+        "_ZN6stringC1EPKc",
+        reinterpret_cast<const void*>(&elf_throw_string_operatorC1EPK_plus_error)
+    },
+    {
+        "_ZN6stringD1Ev",
+        reinterpret_cast<const void*>(&elf_throw_string_operatorD1Ev_plus_error)
+    },
+    {
+        "_ZN6stringC1ERKS_",
+        reinterpret_cast<const void*>(&elf_throw_string_operatorC1ERKS_plus_error)
     },
     { nullptr, 0 }
 };
